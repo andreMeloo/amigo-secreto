@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY) as
   | string
   | undefined;
 
@@ -14,8 +14,8 @@ export const isSupabaseConfigured = Boolean(url && key && !url.includes('SEU-PRO
  * controlled by RLS policies and database functions.
  */
 export const supabase: SupabaseClient<Database> = createClient<Database>(
-  url ?? 'http://localhost:54321',
-  key ?? 'public-anon-key-not-configured',
+  url || 'http://localhost:54321',
+  key || 'public-anon-key-not-configured',
   {
     auth: {
       persistSession: true,
