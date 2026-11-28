@@ -44,6 +44,7 @@ A arquitetura é deliberadamente pequena: um SPA estático e um banco PostgreSQL
 ### Revelação
 1. `get_reveal_landing(token)`: valida o token e devolve evento, nome e brincadeiras. **Não** registra revelação e **não** contém resultados. Prévias de link do WhatsApp e robôs não executam JavaScript; mesmo que executassem, só chegariam até aqui.
 2. `reveal_results(token)`: só é chamada quando a pessoa toca em “Revelar meu sorteio”. Registra a revelação (preserva o primeiro horário, atualiza o último e incrementa o contador) e devolve **somente** os resultados do dono do token.
+3. **Reabertura:** se a resposta de boas-vindas indicar que a pessoa **já revelou antes**, o app abre o resultado direto, sem animação e sem confete. O horário da primeira revelação nunca muda; só o último acesso e o contador são atualizados.
 
 ### Pessoa incluída depois do sorteio (`add_participant_to_drawn_category`)
 A nova pessoa P é inserida num par existente G → R, que vira G → P → R. O par é escolhido de forma uniforme (CSPRNG) entre os que respeitam as restrições **e cujo G ainda não revelou**. Assim nenhum resultado já visto fica errado, ninguém precisa de link novo e a resposta não identifica G, então o organizador continua sem ver os pares. Se não houver par possível, o organizador recebe a sugestão de refazer o sorteio.

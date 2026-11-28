@@ -92,6 +92,25 @@ describe('RevealPage', () => {
     expect(screen.getByText(/guardar o segredo/)).toBeInTheDocument();
   });
 
+  it('first revelation plays the celebration', async () => {
+    getRevealLanding.mockResolvedValue(landing);
+    revealResults.mockResolvedValue(reveal);
+    renderAt();
+    await userEvent.click(await screen.findByRole('button', { name: 'Revelar meu sorteio' }));
+    expect(await screen.findByText(/Surpresa revelada, Maria!/)).toBeInTheDocument();
+  });
+
+  it('reopening after a previous revelation goes straight to the results, without animation', async () => {
+    getRevealLanding.mockResolvedValue({ ...landing, has_revealed: true } as RevealLanding);
+    revealResults.mockResolvedValue(reveal);
+    renderAt();
+    expect(await screen.findByText('Pedro')).toBeInTheDocument();
+    expect(screen.getByText('Seu resultado, Maria')).toBeInTheDocument();
+    expect(screen.queryByText(/Surpresa revelada/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revelar meu sorteio' })).not.toBeInTheDocument();
+    expect(revealResults).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a friendly message for invalid links', async () => {
     getRevealLanding.mockResolvedValue({ status: 'invalid' });
     renderAt('bad');

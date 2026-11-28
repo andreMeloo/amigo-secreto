@@ -28,6 +28,9 @@ function prefersReducedMotion(): boolean {
  *    network response, and opening the page does NOT count as a revelation.
  * 2. Only after the explicit tap on "Revelar meu sorteio" the results are
  *    requested; the backend validates the token and records the revelation.
+ * 3. When the landing says this participant ALREADY revealed before, the
+ *    results are loaded right away, without the gift animation or confetti
+ *    (the first-revelation timestamp is never changed by revisits).
  */
 export function RevealPage() {
   const { token = '' } = useParams();
@@ -38,12 +41,16 @@ export function RevealPage() {
   const [result, setResult] = useState<OkReveal | null>(null);
   const [revealError, setRevealError] = useState<string | null>(null);
   const [failedStatus, setFailedStatus] = useState<'invalid' | 'revoked' | 'rate_limited' | null>(null);
+  const [celebrate, setCelebrate] = useState(false);
+  const autoRevealTried = useRef(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
     setLanding(null);
     setLoadError(null);
+    setResult(null);
+    autoRevealTried.current = false;
     getRevealLanding(token)
       .then((data) => active && setLanding(data))
       .catch((err) => active && setLoadError(errorMessage(err)));
@@ -56,7 +63,17 @@ export function RevealPage() {
     if (result) resultsRef.current?.focus();
   }, [result]);
 
-  async function reveal() {
+  // Revisit: whoever already revealed goes straight to the results.
+  const alreadyRevealed = landing?.status === 'ok' && landing.has_revealed;
+  useEffect(() => {
+    if (alreadyRevealed && !autoRevealTried.current) {
+      autoRevealTried.current = true;
+      void reveal(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alreadyRevealed]);
+
+  async function reveal(animated: boolean) {
     setRevealing(true);
     setRevealError(null);
     try {
@@ -66,8 +83,11 @@ export function RevealPage() {
         else setFailedStatus(response.status);
         return;
       }
-      setOpening(true);
-      await new Promise((r) => setTimeout(r, prefersReducedMotion() ? 0 : 750));
+      if (animated) {
+        setOpening(true);
+        await new Promise((r) => setTimeout(r, prefersReducedMotion() ? 0 : 750));
+      }
+      setCelebrate(animated);
       setResult(response);
     } catch (err) {
       setRevealError(errorMessage(err));
@@ -106,11 +126,21 @@ export function RevealPage() {
     return <InvalidLinkView status={failedStatus ?? (landing.status as 'invalid' | 'revoked' | 'rate_limited')} />;
   }
 
-  if (result) return <ResultsView landing={landing} result={result} containerRef={resultsRef} />;
+  if (result) return <ResultsView landing={landing} result={result} celebrate={celebrate} containerRef={resultsRef} />;
+
+  if (landing.has_revealed && !revealError) {
+    return (
+      <PublicShell>
+        <div className="my-auto">
+          <Spinner label="Abrindo seu resultado…" />
+        </div>
+      </PublicShell>
+    );
+  }
 
   return (
     <PublicShell>
-      <WelcomeView landing={landing} onReveal={() => void reveal()} revealing={revealing} opening={opening} error={revealError} />
+      <WelcomeView landing={landing} onReveal={() => void reveal(!landing.has_revealed)} revealing={revealing} opening={opening} error={revealError} />
     </PublicShell>
   );
 }
@@ -193,23 +223,27 @@ function WelcomeView({
 function ResultsView({
   landing,
   result,
+  celebrate,
   containerRef,
 }: {
   landing: OkLanding;
   result: OkReveal;
+  celebrate: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
     <PublicShell>
-      <Confetti fire />
+      {celebrate && <Confetti fire />}
       <div ref={containerRef} tabIndex={-1} className="space-y-5 focus:outline-none" aria-live="polite">
-        <div className="text-center animate-fade-up">
+        <div className={`text-center ${celebrate ? 'animate-fade-up' : ''}`}>
           <p className="text-sm font-bold text-berry-700">{landing.event.name}</p>
-          <h1 className="mt-1 text-3xl font-black">Surpresa revelada, {result.participant.name}! 🎉</h1>
+          <h1 className="mt-1 text-3xl font-black">
+            {celebrate ? `Surpresa revelada, ${result.participant.name}! 🎉` : `Seu resultado, ${result.participant.name}`}
+          </h1>
         </div>
 
         {result.results.map((item, i) => (
-          <ResultCard key={item.category} item={item} index={i} />
+          <ResultCard key={item.category} item={item} index={i} animated={celebrate} />
         ))}
 
         <Card className="bg-gold-100 text-center ring-gold-200">
@@ -233,10 +267,13 @@ function ResultsView({
   );
 }
 
-function ResultCard({ item, index }: { item: RevealResultItem; index: number }) {
+function ResultCard({ item, index, animated }: { item: RevealResultItem; index: number; animated: boolean }) {
   const range = formatValueRange(item.min_value, item.max_value);
   return (
-    <Card className="space-y-4 p-6 animate-pop-in" style={{ animationDelay: `${index * 150}ms` }}>
+    <Card
+      className={`space-y-4 p-6 ${animated ? 'animate-pop-in' : ''}`}
+      style={animated ? { animationDelay: `${index * 150}ms` } : undefined}
+    >
       <div className="flex items-center gap-3">
         <CategoryBadgeIcon icon={item.icon} index={index} large />
         <h2 className="text-xl font-extrabold">{item.category}</h2>

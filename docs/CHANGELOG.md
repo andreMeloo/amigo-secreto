@@ -2,6 +2,16 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa versionamento semântico.
 
+## [1.1.0] — 2026-11-28
+
+### Alterado
+- Ao reabrir o link depois da primeira revelação, o resultado aparece direto, sem a animação do presente e sem confete.
+
+### Corrigido
+- Erro de permissão ("Esta alteração não é permitida") ao salvar preferências de participantes.
+- Login falhando quando `VITE_SUPABASE_URL` era cadastrada com `/rest/v1/` no final.
+- Página em branco quando as variáveis do Supabase estavam vazias.
+
 ## [1.0.0] — 2026-11-28
 
 ### Adicionado
