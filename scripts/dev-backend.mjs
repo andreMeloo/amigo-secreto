@@ -256,7 +256,9 @@ async function handleRest(req, res, url) {
     let sql = `insert into public.${ident(table)} (${cols.map(ident).join(', ')}) values ${tuples.join(', ')}`;
     if ((req.headers.prefer ?? '').includes('resolution=merge-duplicates')) {
       const conflict = (params.get('on_conflict') ?? '').split(',').filter(Boolean);
-      const updates = cols.filter((c) => !conflict.includes(c));
+      // Same as PostgREST: every payload column is updated (privileges apply).
+      const updates = cols;
+      if (conflict.length === 0) throw Object.assign(new Error('on_conflict required'), { status: 400 });
       sql += ` on conflict (${conflict.map(ident).join(', ')}) do update set ${updates.map((c) => `${ident(c)} = excluded.${ident(c)}`).join(', ')}`;
     }
     const { rows } = await runAs(claims, ip, sql + returning, values);

@@ -246,14 +246,19 @@ async function syncMembershipsAndValues(
 
   const relevantFields = fields.filter((f) => target.has(f.category_id));
   const valueByField = new Map(currentValues.map((v) => [v.field_id, v.value]));
-  const upserts: Array<{ event_id: string; participant_id: string; field_id: string; value: string }> = [];
+  // Note: no upsert here. PostgREST's upsert updates every column of the
+  // payload, but organizers may only UPDATE the `value` column (column-level
+  // privilege), so new answers are inserted and existing ones updated.
+  const inserts: Array<{ event_id: string; participant_id: string; field_id: string; value: string }> = [];
+  const updates: Array<{ field_id: string; value: string }> = [];
   const deletes: string[] = [];
   for (const f of relevantFields) {
     const next = (input.values[f.id] ?? '').trim();
     const prev = valueByField.get(f.id);
     if (next === '' && prev !== undefined) deletes.push(f.id);
-    else if (next !== '' && next !== prev)
-      upserts.push({ event_id: eventId, participant_id: participantId, field_id: f.id, value: next });
+    else if (next !== '' && prev === undefined)
+      inserts.push({ event_id: eventId, participant_id: participantId, field_id: f.id, value: next });
+    else if (next !== '' && next !== prev) updates.push({ field_id: f.id, value: next });
   }
   // values of categories the participant left
   for (const v of currentValues) {
@@ -269,8 +274,17 @@ async function syncMembershipsAndValues(
         .in('field_id', deletes),
     );
   }
-  if (upserts.length > 0) {
-    unwrap(await supabase.from('participant_field_values').upsert(upserts, { onConflict: 'participant_id,field_id' }));
+  if (inserts.length > 0) {
+    unwrap(await supabase.from('participant_field_values').insert(inserts));
+  }
+  for (const u of updates) {
+    unwrap(
+      await supabase
+        .from('participant_field_values')
+        .update({ value: u.value })
+        .eq('participant_id', participantId)
+        .eq('field_id', u.field_id),
+    );
   }
 }
 
