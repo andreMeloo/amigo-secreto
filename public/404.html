@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Página não encontrada</title>
+    <script>
+      // GitHub Pages: redireciona caminhos desconhecidos para a raiz da aplicação
+      // (as rotas usam "#/", então nada sensível passa pelo servidor).
+      (function () {
+        var segments = location.pathname.split('/').filter(Boolean);
+        var base = location.hostname.endsWith('github.io') && segments.length > 0 ? '/' + segments[0] + '/' : '/';
+        location.replace(base);
+      })();
+    </script>
+  </head>
+  <body>Redirecionando…</body>
+</html>
