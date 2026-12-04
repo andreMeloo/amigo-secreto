@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Ban,
   CalendarDays,
+  ClipboardList,
   LayoutDashboard,
   Layers,
   Link2,
@@ -39,6 +40,7 @@ const TABS = [
   { to: 'restrictions', label: 'Restrições', icon: Ban },
   { to: 'draw', label: 'Sorteio', icon: Shuffle },
   { to: 'links', label: 'Links e revelações', icon: Link2 },
+  { to: 'report', label: 'Relatório', icon: ClipboardList },
   { to: 'settings', label: 'Configurações', icon: Settings },
 ];
 
@@ -73,7 +75,7 @@ export function EventLayout() {
 
   return (
     <div>
-      <Link to="/events" className={buttonClasses('ghost', 'sm', '-ml-2 mb-2')}>
+      <Link to="/events" className={buttonClasses('ghost', 'sm', '-ml-2 mb-2 print:hidden')}>
         <ArrowLeft className="size-4" aria-hidden /> Meus eventos
       </Link>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -96,14 +98,14 @@ export function EventLayout() {
       </div>
 
       {readOnly && (
-        <div className="mb-4">
+        <div className="mb-4 print:hidden">
           <Alert tone="gold" icon={<Archive className="size-5" aria-hidden />} title="Evento arquivado">
             Disponível apenas para consulta. Para fazer alterações, desarquive-o em Configurações.
           </Alert>
         </div>
       )}
 
-      <nav aria-label="Seções do evento" className="-mx-4 mb-6 overflow-x-auto px-4">
+      <nav aria-label="Seções do evento" className="-mx-4 mb-6 overflow-x-auto px-4 print:hidden">
         <ul className="flex min-w-max gap-1 rounded-2xl bg-white p-1 shadow-soft ring-1 ring-cream-200">
           {TABS.map((tab) => (
             <li key={tab.to}>

@@ -2,6 +2,11 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa versionamento semântico.
 
+## [Não lançado]
+
+### Adicionado
+- Aba **Relatório** no evento: nome, apelido e respostas às perguntas de cada brincadeira, com filtro por brincadeira, opção de incluir inscrições pendentes, download de planilha (CSV para Excel) e impressão/PDF. Telefones nunca aparecem no relatório.
+
 ## [1.1.0] — 2026-11-28
 
 ### Alterado

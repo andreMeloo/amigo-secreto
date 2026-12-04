@@ -101,6 +101,26 @@
   }
 }
 
+@media print {
+  body,
+  .festive-bg {
+    background: white !important;
+  }
+  .report-section {
+    box-shadow: none !important;
+  }
+  .report-section table {
+    min-width: 0 !important;
+    font-size: 11px;
+  }
+  .report-section .overflow-x-auto {
+    overflow: visible !important;
+  }
+  .report-section tr {
+    break-inside: avoid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

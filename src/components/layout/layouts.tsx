@@ -31,7 +31,7 @@ export function AdminLayout() {
   const { user, signOut } = useAuth();
   return (
     <div className="min-h-dvh festive-bg">
-      <header className="sticky top-0 z-30 border-b border-cream-200 bg-cream-100/90 backdrop-blur">
+      <header className="sticky top-0 z-30 print:hidden border-b border-cream-200 bg-cream-100/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/events" className="rounded-xl" aria-label="Ir para meus eventos">
             <Logo />

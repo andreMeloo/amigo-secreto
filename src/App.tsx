@@ -18,6 +18,7 @@ const ParticipantsPage = lazy(() => import('./pages/event/ParticipantsPage').the
 const RestrictionsPage = lazy(() => import('./pages/event/RestrictionsPage').then((m) => ({ default: m.RestrictionsPage })));
 const DrawPage = lazy(() => import('./pages/event/DrawPage').then((m) => ({ default: m.DrawPage })));
 const LinksPage = lazy(() => import('./pages/event/LinksPage').then((m) => ({ default: m.LinksPage })));
+const ReportPage = lazy(() => import('./pages/event/ReportPage').then((m) => ({ default: m.ReportPage })));
 const SettingsPage = lazy(() => import('./pages/event/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const RevealPage = lazy(() => import('./pages/public/RevealPage').then((m) => ({ default: m.RevealPage })));
 const RegisterPage = lazy(() => import('./pages/public/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -64,6 +65,7 @@ const router = createHashRouter([
               { path: 'restrictions', element: page(<RestrictionsPage />) },
               { path: 'draw', element: page(<DrawPage />) },
               { path: 'links', element: page(<LinksPage />) },
+              { path: 'report', element: page(<ReportPage />) },
               { path: 'settings', element: page(<SettingsPage />) },
             ],
           },
