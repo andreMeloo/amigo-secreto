@@ -22,9 +22,14 @@ A segurança faz parte da arquitetura: as regras ficam no **banco de dados** (RL
 - Organizadores autenticam pelo **Supabase Auth** (e-mail e senha). **Não há tela de cadastro**, e o cadastro público deve ficar **desativado** no Supabase (veja DEPLOYMENT.md). Contas são criadas manualmente pelo painel.
 - **RLS habilitado em todas as tabelas**. Políticas restringem tudo ao dono do evento (`events.owner_id = auth.uid()`).
 - **Privilégios por coluna**: o organizador não consegue escrever `reveal_count`, `first_revealed_at`, `drawn_at`, `owner_id` nem a origem da inscrição.
-- O papel `anon` **não tem acesso a nenhuma tabela**, só a 4 funções públicas.
+- O papel `anon` **não tem acesso a nenhuma tabela**, só a 5 funções públicas (4 do amigo secreto e a página pública dos campeonatos).
+- **Módulos por conta** (`module_access`): as políticas e funções exigem o módulo além de ser o dono. Uma conta só de LoL não cria eventos de amigo secreto nem lê os dados deles, e vice-versa. Somente o administrador libera módulos, pelo SQL Editor.
 - Tabelas sensíveis (`draw_assignments`, `participant_access_tokens`, `registration_links`, `rate_limits`) **não têm política nem privilégio** para os papéis da API.
 - Funções `SECURITY DEFINER` usam `search_path = ''` (proteção contra sequestro de `search_path`) e verificam o dono do evento.
+
+### Página pública dos campeonatos
+- Endereço com código aleatório de 16 caracteres (96 bits, CSPRNG), que o organizador pode trocar a qualquer momento.
+- Somente leitura e com limite de requisições; mostra times, elo, Riot ID, partidas e tabela. **Não** mostra observações sobre jogadores, dados do organizador nem identificadores internos de outros campeonatos.
 
 ### Links secretos
 - Tokens de **32 bytes aleatórios (256 bits)** de `gen_random_bytes` (CSPRNG), em base64url com 43 caracteres.

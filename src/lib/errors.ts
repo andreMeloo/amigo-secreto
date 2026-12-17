@@ -38,6 +38,21 @@ const MESSAGES: Record<string, string> = {
   ALREADY_IN_CATEGORY: 'Esta pessoa já participa desta brincadeira.',
   PARTICIPANT_NOT_APPROVED: 'Aprove a inscrição desta pessoa antes de incluí-la.',
   RATE_LIMITED: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.',
+  // Campeonatos (LoL)
+  NOT_ALLOWED: 'Sua conta não tem acesso a esta área.',
+  SCHEDULE_EXISTS: 'As partidas já foram geradas. Para sortear os times de novo, apague as partidas antes.',
+  TEAM_COUNT_MISMATCH: 'A quantidade de times não confere com a configuração do campeonato.',
+  TEAM_TOO_LARGE: 'Um time pode ter no máximo 5 jogadores.',
+  TEAM_FULL: 'Este time já tem 5 jogadores. Troque com alguém ou mova um jogador para a reserva antes.',
+  DUPLICATE_PLAYER: 'Um jogador apareceu em dois times.',
+  PLAYER_NOT_IN_TOURNAMENT: 'Este jogador não está inscrito neste campeonato.',
+  NO_TEAMS: 'Sorteie os times antes de gerar as partidas.',
+  RESULTS_EXIST: 'Já existem resultados lançados. Apague os resultados antes de gerar as partidas de novo.',
+  INVALID_INPUT: 'Não foi possível ler os dados enviados.',
+  MATCH_NOT_READY: 'Esta partida ainda não tem os dois times definidos.',
+  INVALID_SCORE: 'Placar inválido para esta série. Ex.: em MD3 o vencedor precisa de 2 vitórias.',
+  NEXT_MATCH_PLAYED: 'A partida seguinte já tem resultado. Apague o resultado dela antes de mudar este.',
+  CAPTAIN_NOT_IN_TEAM: 'O capitão precisa ser um jogador do time.',
 };
 
 const DETAIL_AWARE: Record<string, (detail: string) => string> = {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
-import { Gift, LogOut } from 'lucide-react';
+import { Gift, LogOut, Trophy } from 'lucide-react';
+import { useModulesQuery } from '../../hooks/lolQueries';
 import { useAuth } from '../../hooks/useAuth';
 import { Spinner } from '../ui/primitives';
 
@@ -29,6 +30,7 @@ export function RequireAuth() {
 
 export function AdminLayout() {
   const { user, signOut } = useAuth();
+  const modules = useModulesQuery();
   return (
     <div className="min-h-dvh festive-bg">
       <header className="sticky top-0 z-30 print:hidden border-b border-cream-200 bg-cream-100/90 backdrop-blur">
@@ -37,6 +39,15 @@ export function AdminLayout() {
             <Logo />
           </Link>
           <div className="flex items-center gap-2">
+            {modules.data?.includes('lol') && (
+              <Link
+                to="/lol"
+                className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-cream-200 hover:text-ink"
+              >
+                <Trophy className="size-4" aria-hidden />
+                <span className="hidden sm:inline">Campeonatos</span>
+              </Link>
+            )}
             <span className="hidden max-w-[220px] truncate text-sm text-ink-soft md:inline" title={user?.email ?? ''}>
               {user?.email}
             </span>

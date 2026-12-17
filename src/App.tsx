@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createHashRouter, Navigate, RouterProvider } from 'react-router';
+import { createHashRouter, RouterProvider } from 'react-router';
 import { AuthProvider } from './hooks/useAuth';
 import { ToastProvider } from './components/ui/Toast';
 import { AdminLayout, RequireAuth } from './components/layout/layouts';
+import { HomeRedirect, RequireModule } from './components/layout/modules';
 import { isSupabaseConfigured } from './lib/supabase';
 import { NotFoundPage, SetupRequiredPage } from './pages/MiscPages';
 import { Spinner } from './components/ui/primitives';
@@ -22,6 +23,24 @@ const ReportPage = lazy(() => import('./pages/event/ReportPage').then((m) => ({ 
 const SettingsPage = lazy(() => import('./pages/event/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const RevealPage = lazy(() => import('./pages/public/RevealPage').then((m) => ({ default: m.RevealPage })));
 const RegisterPage = lazy(() => import('./pages/public/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+type LolPages = typeof import('./pages/lol/index');
+const lol = (name: keyof LolPages) =>
+  lazy(() => import('./pages/lol/index').then((m) => ({ default: m[name] as ComponentType })));
+const LolLayout = lol('LolLayout');
+const TournamentsPage = lol('TournamentsPage');
+const TournamentFormPage = lol('TournamentFormPage');
+const LolPlayersPage = lol('PlayersPage');
+const LolRestrictionsPage = lol('RestrictionsPage');
+const HistoryPage = lol('HistoryPage');
+const TournamentLayout = lol('TournamentLayout');
+const TournamentOverviewPage = lol('TournamentOverviewPage');
+const RosterPage = lol('RosterPage');
+const TeamsPage = lol('TeamsPage');
+const MatchesPage = lol('MatchesPage');
+const StandingsPage = lol('StandingsPage');
+const PublicTournamentPage = lazy(() =>
+  import('./pages/lol/PublicTournamentPage').then((m) => ({ default: m.PublicTournamentPage })),
+);
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 
 const page = (node: ReactNode) => <Suspense fallback={<Spinner />}>{node}</Suspense>;
@@ -44,14 +63,45 @@ const queryClient = new QueryClient({
 const router = createHashRouter([
   { path: '/reveal/:token', element: page(<RevealPage />) },
   { path: '/register/:token', element: page(<RegisterPage />) },
+  { path: '/t/:slug', element: page(<PublicTournamentPage />) },
   { path: '/login', element: page(<LoginPage />) },
   {
     element: <RequireAuth />,
     children: [
+      { index: true, element: <HomeRedirect /> },
+      {
+        element: <RequireModule module="lol" />,
+        children: [
+          {
+            element: page(<LolLayout />),
+            children: [
+              { path: '/lol', element: page(<TournamentsPage />) },
+              { path: '/lol/players', element: page(<LolPlayersPage />) },
+              { path: '/lol/restrictions', element: page(<LolRestrictionsPage />) },
+              { path: '/lol/history', element: page(<HistoryPage />) },
+              { path: '/lol/tournaments/new', element: page(<TournamentFormPage />) },
+              { path: '/lol/tournaments/:tournamentId/edit', element: page(<TournamentFormPage />) },
+              {
+                path: '/lol/tournaments/:tournamentId',
+                element: page(<TournamentLayout />),
+                children: [
+                  { index: true, element: page(<TournamentOverviewPage />) },
+                  { path: 'roster', element: page(<RosterPage />) },
+                  { path: 'teams', element: page(<TeamsPage />) },
+                  { path: 'matches', element: page(<MatchesPage />) },
+                  { path: 'standings', element: page(<StandingsPage />) },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequireModule module="gift_exchange" />,
+        children: [
       {
         element: <AdminLayout />,
         children: [
-          { index: true, element: <Navigate to="/events" replace /> },
           { path: '/events', element: page(<EventsPage />) },
           { path: '/events/new', element: page(<EventFormPage />) },
           {
@@ -69,6 +119,8 @@ const router = createHashRouter([
               { path: 'settings', element: page(<SettingsPage />) },
             ],
           },
+        ],
+      },
         ],
       },
     ],

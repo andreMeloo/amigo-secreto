@@ -96,9 +96,17 @@ export class TestDb {
     return this.run<T>('anon', { role: 'anon' }, { 'x-forwarded-for': ip }, sql, params);
   }
 
-  async createUser(email = `${randomUUID()}@example.test`): Promise<string> {
+  /** Creates an organizer account with the given modules (gift exchange by default). */
+  async createUser(
+    email = `${randomUUID()}@example.test`,
+    modules: Array<'gift_exchange' | 'lol'> = ['gift_exchange'],
+  ): Promise<string> {
     const rows = await this.admin<{ id: string }>(`insert into auth.users (email) values ($1) returning id`, [email]);
-    return rows[0]!.id;
+    const id = rows[0]!.id;
+    for (const module of modules) {
+      await this.admin(`insert into public.module_access (user_id, module) values ($1, $2)`, [id, module]);
+    }
+    return id;
   }
 }
 

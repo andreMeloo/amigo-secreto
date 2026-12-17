@@ -63,6 +63,15 @@ Observações:
 - Pares recíprocos (A tira B e B tira A) são permitidos, como no amigo secreto tradicional.
 - Cada brincadeira é sorteada de forma independente. Tirar a mesma pessoa em duas brincadeiras é permitido, a menos que uma restrição impeça.
 
+## Módulo Campeonatos de LoL
+
+Independente do amigo secreto: rotas `#/lol/...` (organizador) e `#/t/<código>` (pública), carregadas sob demanda. A rota `/` encaminha cada conta para o módulo liberado (ou mostra a escolha) e `RequireModule` protege as rotas — o banco bloqueia de qualquer forma.
+
+- **Balanceamento** (`src/lib/lol/balance.ts`): cada elo vale pontos (Ferro IV = 1 … Diamante I = 28, Mestre 30, Grão-Mestre 33, Desafiante 36; sem elo = Prata IV). A busca combina reinícios aleatórios (CSPRNG) com trocas que melhoram a nota: diferença entre o time mais forte e o mais fraco, variância, custo de rotas (principal 0, secundária 1, fora 3) e penalidade alta para restrições. As rotas de cada time são atribuídas testando as 120 permutações.
+- **Tabelas e chaves** (`schedule.ts`): pontos corridos pelo método do círculo; mata-mata com semeadura padrão e byes para os primeiros; grupos sorteados e mata-mata semeado com 1º colocados contra 2º de outros grupos.
+- **Classificação** (`standings.ts`): 3 pontos por série; desempate por confronto direto, saldo de jogos e jogos vencidos.
+- O cliente gera a tabela/chave e o banco valida, grava e propaga os resultados (`lol_report_result`).
+
 ## Ambiente de desenvolvimento
 
 `scripts/dev-backend.mjs` emula o subconjunto da API do Supabase usado pelo app (login por senha, leitura e escrita em tabelas e RPC) sobre o PGlite, aplicando as **migrações reais**, os papéis `anon` e `authenticated` e as claims do JWT. Assim, RLS, permissões e triggers se comportam como no Supabase. É uma ferramenta de desenvolvimento e **não** é publicada.
@@ -74,7 +83,8 @@ src/
   lib/            acesso a dados, erros, telefone, datas, compartilhamento, links locais
   hooks/          autenticação e consultas
   components/     UI (botões, formulários, diálogos), ícones e ilustrações
-  pages/          telas do organizador (event/) e públicas (public/)
+  lib/lol/        regras dos campeonatos (elo, balanceamento, tabelas, classificação, histórico)
+  pages/          telas do organizador (event/, lol/) e públicas (public/, lol/PublicTournamentPage)
 supabase/
   migrations/     schema, guardas, motor de sorteio, links/revelação, RLS, inclusão tardia
   seed.sql        dados fictícios

@@ -15,7 +15,7 @@ export function NotFoundPage() {
         <p className="text-ink-soft">
           O endereço pode estar incompleto. Se você recebeu um link pelo WhatsApp, confira se ele foi copiado inteiro.
         </p>
-        <Link to="/events" className={buttonClasses('secondary')}>
+        <Link to="/" className={buttonClasses('secondary')}>
           Ir para o início
         </Link>
       </div>

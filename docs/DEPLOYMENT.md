@@ -18,7 +18,7 @@ Tempo estimado: 20 a 30 minutos.
 
 ### Opção A — pelo painel (mais simples)
 1. No menu lateral, abra **SQL Editor** → **New query**.
-2. Abra cada arquivo de `supabase/migrations/` **em ordem** (0001, 0002, … 0006), cole o conteúdo e clique em **Run**. Cada um deve terminar com “Success. No rows returned”.
+2. Abra cada arquivo de `supabase/migrations/` **em ordem** (0001, 0002, … 0007), cole o conteúdo e clique em **Run**. Cada um deve terminar com “Success. No rows returned”.
 
 ### Opção B — pela CLI
 ```bash
@@ -42,6 +42,27 @@ npx supabase db push
 > 🔒 Nunca coloque e-mail ou senha do organizador em arquivos do repositório, no `.env` ou nas variáveis do GitHub. Eles existem apenas no Supabase Auth.
 
 Para ter mais de um organizador (ex.: dois irmãos organizando eventos diferentes), crie mais usuários da mesma forma. Cada um vê apenas os próprios eventos.
+
+### 3.1 Liberar os módulos de cada conta
+
+O app tem dois módulos independentes: **Amigo secreto** e **Campeonatos de LoL**. Cada conta só vê o que foi liberado para ela (o banco também bloqueia o resto).
+
+- Contas que já existiam quando a migração `0007` foi aplicada recebem automaticamente o **Amigo secreto**.
+- Contas criadas **depois** não recebem nada: libere no **SQL Editor** trocando o e-mail:
+
+```sql
+-- conta exclusiva dos campeonatos de LoL
+insert into public.module_access (user_id, module)
+select id, 'lol' from auth.users where email = 'email-da-conta@exemplo.com';
+
+-- (opcional) liberar também o amigo secreto para a mesma conta
+insert into public.module_access (user_id, module)
+select id, 'gift_exchange' from auth.users where email = 'email-da-conta@exemplo.com';
+```
+
+Para retirar um módulo: `delete from public.module_access where module = 'lol' and user_id = (select id from auth.users where email = '...');`
+
+Ordem recomendada para criar a conta dos campeonatos: **1)** aplique a migração 0007; **2)** crie o usuário em *Authentication → Users*; **3)** rode o `insert` com `'lol'` acima. Ao entrar, a conta vai direto para os campeonatos; uma conta com os dois módulos vê uma tela de escolha.
 
 ## 4. Copiar as chaves públicas
 
@@ -93,7 +114,7 @@ cp .env.example .env    # preencha com os valores do passo 4 e VITE_BASE_PATH=/
 npm run dev
 ```
 
-Sem Supabase, use o modo demonstração: `npm run dev:backend` e, em outro terminal, `npm run dev:local`.
+Sem Supabase, use o modo demonstração: `npm run dev:backend` e, em outro terminal, `npm run dev:local`. Contas fictícias (senha `senha-demo-123`): `organizador@exemplo.test` (amigo secreto), `lol@exemplo.test` (campeonatos, com jogadores de exemplo) e `ambos@exemplo.test` (os dois).
 
 ## Limites do plano gratuito
 

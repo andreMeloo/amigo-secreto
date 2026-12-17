@@ -17,7 +17,7 @@ afterAll(async () => {
 const PERMISSION_DENIED = /permission denied/i;
 
 describe('function exposure (no endpoint returns the complete mapping)', () => {
-  it('anon can execute only the four public functions', async () => {
+  it('anon can execute only the five public functions', async () => {
     const rows = await db.admin<{ fn: string }>(
       `select n.nspname || '.' || p.proname as fn
          from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -28,6 +28,7 @@ describe('function exposure (no endpoint returns the complete mapping)', () => {
     expect(rows.map((r) => r.fn)).toEqual([
       'public.get_registration_form',
       'public.get_reveal_landing',
+      'public.lol_get_public_view',
       'public.reveal_results',
       'public.submit_registration',
     ]);
@@ -51,6 +52,15 @@ describe('function exposure (no endpoint returns the complete mapping)', () => {
         'get_registration_form',
         'get_registration_link_status',
         'get_reveal_landing',
+        'lol_clear_result',
+        'lol_get_public_view',
+        'lol_move_player',
+        'lol_regenerate_public_link',
+        'lol_report_result',
+        'lol_save_matches',
+        'lol_save_teams',
+        'lol_set_champion',
+        'lol_swap_players',
         'perform_draw',
         'preview_draw',
         'regenerate_access_link',

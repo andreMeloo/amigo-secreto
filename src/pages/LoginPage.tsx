@@ -6,6 +6,7 @@ import { PublicShell, Logo } from '../components/layout/layouts';
 import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/form';
 import { Alert, Card } from '../components/ui/primitives';
+import { LolLogo } from './lol/LolLogo';
 import { GiftBox } from '../components/icons/GiftBox';
 import { errorMessage } from '../lib/errors';
 
@@ -18,7 +19,8 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/events';
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const isLol = from.startsWith('/lol');
   if (!loading && session) return <Navigate to={from} replace />;
 
   async function onSubmit(e: FormEvent) {
@@ -39,8 +41,14 @@ export function LoginPage() {
     <PublicShell>
       <div className="my-auto space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <GiftBox wiggle className="h-32 w-32" />
-          <Logo />
+          {isLol ? (
+            <LolLogo />
+          ) : (
+            <>
+              <GiftBox wiggle className="h-32 w-32" />
+              <Logo />
+            </>
+          )}
           <p className="text-ink-soft">Área do organizador</p>
         </div>
         <Card className="p-6">
@@ -69,10 +77,12 @@ export function LoginPage() {
             </Button>
           </form>
         </Card>
+        {!isLol && (
         <p className="flex items-start justify-center gap-2 text-center text-sm text-ink-soft">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
           Participantes não precisam de conta: cada um recebe um link exclusivo pelo WhatsApp.
         </p>
+        )}
       </div>
     </PublicShell>
   );

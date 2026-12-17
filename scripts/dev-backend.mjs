@@ -10,7 +10,10 @@
  * grants and triggers behave as in Supabase.
  *
  * Usage:  npm run dev:backend   (then, in another terminal, npm run dev:local)
- * Demo organizer: organizador@exemplo.test / senha-demo-123 (fictional)
+ * Demo accounts (fictional, password senha-demo-123):
+ *   organizador@exemplo.test  → amigo secreto
+ *   lol@exemplo.test          → campeonatos de LoL
+ *   ambos@exemplo.test        → os dois módulos
  */
 import { createServer } from 'node:http';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -22,11 +25,17 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 
 const PORT = Number(process.env.DEV_BACKEND_PORT ?? 54321);
 const root = fileURLToPath(new URL('..', import.meta.url));
-const DEMO_USERS = [{ email: 'organizador@exemplo.test', password: 'senha-demo-123' }];
+const DEMO_USERS = [
+  { email: 'organizador@exemplo.test', password: 'senha-demo-123', modules: ['gift_exchange'] },
+  { email: 'lol@exemplo.test', password: 'senha-demo-123', modules: ['lol'] },
+  { email: 'ambos@exemplo.test', password: 'senha-demo-123', modules: ['gift_exchange', 'lol'] },
+];
 
 const TABLES = new Set([
   'events', 'gift_exchange_categories', 'category_custom_fields', 'participants', 'category_participants',
   'participant_field_values', 'draw_restrictions', 'draws', 'reveal_events', 'audit_events', 'profiles',
+  'module_access', 'lol_seasons', 'lol_players', 'lol_player_restrictions', 'lol_tournaments', 'lol_teams',
+  'lol_tournament_players', 'lol_matches',
   // exposed so that access attempts are answered by the database (permission denied)
   'draw_assignments', 'participant_access_tokens', 'registration_links', 'rate_limits',
 ]);
@@ -53,8 +62,32 @@ const users = new Map(); // email -> { id, password }
 for (const u of DEMO_USERS) {
   const { rows } = await db.query('insert into auth.users (email) values ($1) returning id', [u.email]);
   users.set(u.email, { id: rows[0].id, password: u.password });
+  for (const m of u.modules) await db.query('insert into public.module_access (user_id, module) values ($1, $2)', [rows[0].id, m]);
 }
-if (!process.argv.includes('--empty')) await db.exec(readFileSync(join(root, 'supabase/seed.sql'), 'utf8'));
+if (!process.argv.includes('--empty')) {
+  await db.exec(readFileSync(join(root, 'supabase/seed.sql'), 'utf8'));
+  await seedLol(users.get('lol@exemplo.test').id);
+}
+
+/** Fictional LoL players for the demo account. */
+async function seedLol(ownerId) {
+  const players = [
+    ['Ana', 'gold', 2, 'mid', 'top'], ['Bruno', 'silver', 1, 'jungle', 'top'], ['Caio', 'platinum', 4, 'adc', 'mid'],
+    ['Duda', 'bronze', 2, 'support', 'fill'], ['Enzo', 'emerald', 3, 'top', 'jungle'], ['Fê', 'gold', 4, 'support', 'adc'],
+    ['Gui', 'diamond', 4, 'jungle', 'mid'], ['Helô', 'silver', 3, 'mid', 'support'], ['Igor', 'iron', 1, 'fill', null],
+    ['Júlia', 'platinum', 2, 'adc', 'support'], ['Kaká', 'gold', 1, 'top', 'fill'], ['Lara', 'unranked', null, 'support', null],
+    ['Mateus', 'silver', 2, 'adc', 'jungle'], ['Nina', 'bronze', 1, 'mid', 'adc'], ['Otávio', 'gold', 3, 'jungle', 'support'],
+    ['Paula', 'emerald', 4, 'mid', 'adc'], ['Rafa', 'silver', 4, 'top', 'support'], ['Sofia', 'platinum', 3, 'support', 'mid'],
+    ['Téo', 'bronze', 3, 'adc', 'fill'], ['Vivi', 'gold', 2, 'jungle', 'top'], ['Will', 'master', null, 'mid', 'jungle'],
+    ['Xande', 'iron', 2, 'top', null],
+  ];
+  for (const [name, tier, division, primary, secondary] of players) {
+    await db.query(
+      'insert into public.lol_players (owner_id, name, riot_id, tier, division, primary_role, secondary_role) values ($1, $2, $3, $4, $5, $6, $7)',
+      [ownerId, name, `${name.normalize('NFD').replace(/[^A-Za-z]/g, '')}#BR1`, tier, division, primary, secondary],
+    );
+  }
+}
 
 let queue = Promise.resolve();
 function exclusive(fn) {
@@ -314,5 +347,5 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`[dev-backend] API local em http://localhost:${PORT}`);
-  console.log(`[dev-backend] Organizador de demonstração: ${DEMO_USERS[0].email} / ${DEMO_USERS[0].password}`);
+  for (const u of DEMO_USERS) console.log(`[dev-backend] Conta de demonstração: ${u.email} / ${u.password} (${u.modules.join(' + ')})`);
 });

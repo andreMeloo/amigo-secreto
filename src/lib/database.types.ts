@@ -5,6 +5,21 @@
  * `npx supabase gen types typescript --project-id <id>` once the project
  * exists; keep the helper aliases at the bottom of this file.
  */
+import type {
+  LolMatchRow,
+  LolPlayerInsert,
+  LolPlayerRow,
+  LolRestrictionInsert,
+  LolRestrictionRow,
+  LolRosterRow,
+  LolSeasonInsert,
+  LolSeasonRow,
+  LolTeamRow,
+  LolTournamentInsert,
+  LolTournamentRow,
+  ModuleName,
+} from './lol/types';
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type EventStatus = 'draft' | 'registration_open' | 'registration_closed' | 'draw_completed' | 'archived';
@@ -211,6 +226,14 @@ export type Database = {
         never,
         { display_name?: string | null }
       >;
+      module_access: Table<{ user_id: string; module: ModuleName; granted_at: string }, never, never>;
+      lol_seasons: Table<LolSeasonRow, LolSeasonInsert, LolSeasonInsert>;
+      lol_players: Table<LolPlayerRow, LolPlayerInsert, Partial<LolPlayerInsert>>;
+      lol_player_restrictions: Table<LolRestrictionRow, LolRestrictionInsert, { note?: string | null }>;
+      lol_tournaments: Table<LolTournamentRow, LolTournamentInsert, Partial<LolTournamentInsert>>;
+      lol_teams: Table<LolTeamRow, never, { name?: string; captain_player_id?: string | null }>;
+      lol_tournament_players: Table<LolRosterRow, { tournament_id: string; player_id: string }, never>;
+      lol_matches: Table<LolMatchRow, never, { scheduled_at?: string | null }>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -234,6 +257,18 @@ export type Database = {
       reveal_results: { Args: { p_token: string }; Returns: Json };
       get_registration_form: { Args: { p_token: string }; Returns: Json };
       submit_registration: { Args: { p_token: string; p_payload: Json }; Returns: Json };
+      lol_save_teams: { Args: { p_tournament_id: string; p_teams: Json }; Returns: Json };
+      lol_move_player: {
+        Args: { p_tournament_id: string; p_player_id: string; p_team_id: string | null; p_role: string | null };
+        Returns: Json;
+      };
+      lol_swap_players: { Args: { p_tournament_id: string; p_player_a: string; p_player_b: string }; Returns: Json };
+      lol_save_matches: { Args: { p_tournament_id: string; p_scope: string; p_matches: Json }; Returns: Json };
+      lol_report_result: { Args: { p_match_id: string; p_score_a: number; p_score_b: number }; Returns: Json };
+      lol_clear_result: { Args: { p_match_id: string }; Returns: Json };
+      lol_set_champion: { Args: { p_tournament_id: string; p_team_id: string | null }; Returns: Json };
+      lol_regenerate_public_link: { Args: { p_tournament_id: string }; Returns: string };
+      lol_get_public_view: { Args: { p_slug: string }; Returns: Json };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

@@ -5,6 +5,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 ## [Não lançado]
 
 ### Adicionado
+- **Módulo Campeonatos de LoL**, separado do amigo secreto e liberado por conta (`module_access`):
+  - cadastro de jogadores com elo (Ferro a Desafiante, com divisão), rota principal e secundária, Riot ID e observações privadas; cadastro em lote;
+  - restrições “nunca no mesmo time”, válidas em todos os campeonatos;
+  - sorteio de times 5v5 equilibrado por elo e rotas, respeitando as restrições, com prévia antes de salvar; reservas sorteadas quando sobra gente;
+  - ajustes manuais: renomear times, escolher capitão, mudar rota, mover e trocar jogadores (inclusive com reservas);
+  - formatos pontos corridos (turno único ou ida e volta), mata-mata simples (byes automáticos) e grupos + mata-mata, com MD1/MD3/MD5 e final separada;
+  - lançamento de resultados com avanço automático na chave, campeão definido automaticamente, agendamento de data e hora;
+  - tabela com critérios de desempate, chaveamento visual, próximas partidas e últimos resultados;
+  - página pública somente leitura (`#/t/<código>`) para compartilhar pelo WhatsApp, com link que pode ser trocado;
+  - histórico por temporada ou geral: campeões, vice-campeões e retrospecto de cada jogador (títulos, séries e jogos).
 - Aba **Relatório** no evento: nome, apelido e respostas às perguntas de cada brincadeira, com filtro por brincadeira, opção de incluir inscrições pendentes, download de planilha (CSV para Excel) e impressão/PDF. Telefones nunca aparecem no relatório.
 
 ## [1.1.0] — 2026-11-28

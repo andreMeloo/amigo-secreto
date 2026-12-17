@@ -70,6 +70,22 @@ Públicas (`anon`, com limite de requisições):
 
 **Não existe** função que devolva o mapa completo do sorteio. Um teste automatizado (`tests/db/security.test.ts`) verifica a lista exata de funções executáveis por cada papel.
 
+## Módulos e Campeonatos de LoL (migração 0007)
+
+- `module_access(user_id, module)`: quais módulos (`gift_exchange`, `lol`) cada conta pode usar. Só o administrador grava (SQL Editor); o usuário lê as próprias linhas. `private.has_module()` entra nas políticas de RLS e nas funções: criar evento exige `gift_exchange`; tudo de LoL exige `lol`.
+- Tabelas: `lol_seasons`, `lol_players`, `lol_player_restrictions` (par único, nos dois sentidos), `lol_tournaments` (formato, nº de times, MD, situação, campeão e `public_slug`), `lol_teams`, `lol_tournament_players` (inscrição; `team_id` nulo = reserva) e `lol_matches` (fase, grupo, rodada, placar, vencedor, bye e ligação com a próxima partida da chave).
+- Situação do campeonato, campeão, times e partidas só mudam por funções; o cliente grava diretamente apenas cadastros e campos simples (nome do time, capitão, horário da partida).
+
+| Função (`authenticated`, dono + módulo) | Descrição |
+| --- | --- |
+| `lol_save_teams(t, teams)` | Salva o sorteio (no máximo 5 por time, sem repetição); bloqueado se já há partidas |
+| `lol_move_player` / `lol_swap_players` | Move para time/reserva (time cheio é recusado) ou troca dois jogadores |
+| `lol_save_matches(t, 'all' \| 'knockout', partidas)` | Grava a tabela/chave gerada no cliente e resolve os byes; lista vazia apaga as partidas |
+| `lol_report_result` / `lol_clear_result` | Valida o placar da série (ex.: MD3 → 2 vitórias), avança o vencedor e atualiza campeão/situação |
+| `lol_set_champion` | Campeão dos pontos corridos (líder da tabela, calculado no cliente) |
+| `lol_regenerate_public_link` | Troca o código da página pública |
+| `lol_get_public_view(código)` (`anon`) | Visão pública, com limite de 120 acessos/min por IP; não inclui observações nem dados do organizador |
+
 ## Exclusão de dados
 
 `delete_event` remove em cascata participantes, telefones, preferências, sorteios, links, histórico e auditoria do evento. Excluir a conta do organizador em *Authentication* remove todos os eventos dele.
